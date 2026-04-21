@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English — My Learning App</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #1a1a1a;
+    --bg3: #242424;
+    --border: #2e2e2e;
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #4f8ef7;
+    --accent2: #2d6be4;
+    --green: #3ecf8e;
+    --red: #f87171;
+    --amber: #fbbf24;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.6; }
+  
+  /* NAV */
+  .nav { display: flex; gap: 2px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 100; }
+  .nav button { background: none; border: none; color: var(--muted); padding: 7px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.15s; }
+  .nav button.on { background: var(--bg3); color: var(--text); }
+  .nav button:hover:not(.on) { color: var(--text); }
+
+  /* LAYOUT */
+  .pane { display: none; max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+  .pane.on { display: block; }
+  h2 { font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+  h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+
+  /* CARDS */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+
+  /* STATS ROW */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .stat-n { font-size: 26px; font-weight: 700; color: var(--accent); }
+  .stat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* FLASHCARD */
+  .flashcard { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 40px 32px; text-align: center; min-height: 260px; display: flex; flex-direction: column; justify-content: center; gap: 12px; cursor: pointer; transition: border-color 0.2s; margin-bottom: 16px; }
+  .flashcard:hover { border-color: var(--accent); }
+  .fc-cat { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: #1e3a5f; color: #7ab3f5; text-transform: uppercase; letter-spacing: 0.06em; }
+  .fc-word { font-size: 32px; font-weight: 700; }
+  .fc-phonetic { font-size: 14px; color: var(--muted); }
+  .fc-trans { font-size: 20px; color: var(--accent); font-weight: 500; }
+  .fc-ex { font-size: 14px; color: var(--muted); font-style: italic; line-height: 1.5; }
+  .fc-hint { font-size: 13px; color: #444; margin-top: 8px; }
+  .rate-row { display: flex; gap: 10px; justify-content: center; }
+  .rate-row button { flex: 1; max-width: 130px; padding: 11px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg3); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.15s; }
+  .btn-again { border-color: #7f1d1d !important; background: #1f0909 !important; color: var(--red) !important; }
+  .btn-hard  { border-color: #78350f !important; background: #1f1209 !important; color: var(--amber) !important; }
+  .btn-good  { border-color: #14532d !important; background: #091a10 !important; color: var(--green) !important; }
+  .btn-easy  { border-color: #1e3a5f !important; background: #091524 !important; color: var(--accent) !important; }
+  .done-msg { text-align: center; padding: 60px 20px; }
+  .done-msg .big { font-size: 48px; margin-bottom: 12px; }
+  .done-msg strong { display: block; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .done-msg p { color: var(--muted); }
+
+  /* PROGRESS BAR */
+  .prog-wrap { background: var(--bg3); border-radius: 20px; height: 4px; margin-bottom: 20px; }
+  .prog-bar { background: var(--accent); height: 4px; border-radius: 20px; transition: width 0.3s; }
+
+  /* VOCAB LIST */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-btn { font-size: 13px; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); cursor: pointer; color: var(--muted); transition: all 0.15s; }
+  .filter-btn.on { background: #1e3a5f; color: #7ab3f5; border-color: #2d5a9e; }
+  .word-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .word-item:last-child { border-bottom: none; }
+  .wi-word { font-size: 15px; font-weight: 600; min-width: 140px; }
+  .wi-trans { font-size: 14px; color: var(--muted); flex: 1; }
+  .wi-cat { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; background: #1e3a5f; color: #7ab3f5; flex-shrink: 0; }
+  .wi-next { font-size: 12px; color: var(--muted); min-width: 56px; text-align: right; flex-shrink: 0; }
+  .wi-del { background: none; border: none; color: #444; cursor: pointer; font-size: 16px; padding: 0 4px; flex-shrink: 0; }
+  .wi-del:hover { color: var(--red); }
+
+  /* ADD FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-grid.tri { grid-template-columns: 1fr 1fr 1fr; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 5px; }
+  input, select, textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 14px; font-family: inherit; padding: 9px 12px; outline: none; transition: border-color 0.15s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 70px; }
+  select option { background: var(--bg3); }
+  .btn-primary { background: var(--accent2); color: #fff; border: none; border-radius: var(--radius-sm); padding: 10px 20px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.15s; }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 20px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.15s; }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .import-hint { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+
+  /* YOUTUBE */
+  .yt-input-row { display: flex; gap: 10px; margin-bottom: 20px; }
+  .yt-input-row input { flex: 1; }
+  #yt-player-wrap { width: 100%; aspect-ratio: 16/9; border-radius: var(--radius); overflow: hidden; background: #000; margin-bottom: 16px; display: none; }
+  #yt-player-wrap iframe { width: 100%; height: 100%; border: none; }
+  .subs-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); max-height: 300px; overflow-y: auto; margin-bottom: 16px; display: none; }
+  .sub-line { padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.6; cursor: pointer; transition: background 0.1s; display: flex; align-items: baseline; gap: 12px; }
+  .sub-line:last-child { border-bottom: none; }
+  .sub-line:hover { background: var(--bg3); }
+  .sub-line.active { background: #1e3a5f22; border-left: 3px solid var(--accent); }
+  .sub-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .sub-text span { cursor: pointer; border-radius: 3px; padding: 1px 2px; transition: background 0.1s; }
+  .sub-text span:hover { background: #4f8ef733; color: var(--accent); }
+  .shadow-bar { display: none; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .shadow-bar.on { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .shadow-status { font-size: 14px; font-weight: 600; }
+  .shadow-status.listen { color: var(--accent); }
+  .shadow-status.speak { color: var(--green); }
+  .tooltip { position: fixed; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; z-index: 999; min-width: 180px; max-width: 300px; pointer-events: none; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  .tt-word { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .tt-trans { color: var(--accent); margin-bottom: 8px; }
+  .tt-save { pointer-events: all; background: var(--accent2); color: #fff; border: none; border-radius: 6px; padding: 5px 12px; cursor: pointer; font-size: 12px; font-weight: 600; }
+
+  /* POPUP */
+  .popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 500; display: none; align-items: center; justify-content: center; }
+  .popup-overlay.on { display: flex; }
+  .popup { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; width: 90%; max-width: 420px; }
+  .popup h3 { margin-bottom: 16px; }
+  .popup-btn-row { display: flex; gap: 10px; margin-top: 16px; }
+
+  /* GRAMMAR */
+  .gram-tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+  .gram-tab { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 16px; cursor: pointer; font-size: 14px; color: var(--muted); font-weight: 500; }
+  .gram-tab.on { background: #1e3a5f; color: #7ab3f5; border-color: #2d5a9e; }
+  .gram-pane { display: none; }
+  .gram-pane.on { display: block; }
+  .rule-box { background: #1e3a5f22; border-left: 3px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 14px 16px; margin-bottom: 16px; font-size: 14px; line-height: 1.7; }
+  .rule-box code { background: var(--bg3); padding: 2px 6px; border-radius: 4px; font-size: 13px; color: var(--green); font-family: monospace; }
+  .examples-list { list-style: none; margin-bottom: 20px; }
+  .examples-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .examples-list li:last-child { border-bottom: none; }
+  .examples-list .en { font-weight: 500; margin-bottom: 2px; }
+  .examples-list .ru { color: var(--muted); font-size: 13px; }
+  .exercise { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .exercise p { font-size: 15px; margin-bottom: 12px; }
+  .exercise input { max-width: 280px; }
+  .ex-feedback { font-size: 13px; margin-top: 8px; font-weight: 500; display: none; }
+  .ex-feedback.ok { color: var(--green); }
+  .ex-feedback.no { color: var(--red); }
+  .check-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 16px; cursor: pointer; color: var(--text); font-size: 13px; margin-top: 8px; }
+  .check-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SPEAKING */
+  .speak-topic { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; text-align: center; margin-bottom: 16px; }
+  .speak-topic .topic-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .speak-topic .topic-text { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+  .mic-btn { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--accent); background: #1e3a5f; color: var(--accent); font-size: 24px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+  .mic-btn.recording { background: #1f0909; border-color: var(--red); color: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .transcript-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; min-height: 80px; font-size: 14px; line-height: 1.6; color: var(--text); margin-bottom: 12px; }
+  .translate-ex { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 12px; }
+  .rus-phrase { font-size: 18px; font-weight: 600; margin-bottom: 12px; color: var(--amber); }
+  .eng-answer { font-size: 15px; color: var(--green); margin-top: 8px; display: none; }
+  .show-ans-btn { background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 14px; cursor: pointer; color: var(--muted); font-size: 13px; }
+  .show-ans-btn:hover { color: var(--text); border-color: var(--muted); }
+
+  /* STREAK */
+  .streak-dots { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .s-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border); }
+  .s-dot.done { background: var(--green); border-color: #14532d; }
+  .s-dot.today { background: var(--accent); border-color: var(--accent2); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .form-grid, .form-grid.tri { grid-template-columns: 1fr; }
+    .rate-row button { font-size: 13px; padding: 9px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="on" onclick="show('review')">Повторение</button>
+  <button onclick="show('youtube')">YouTube</button>
+  <button onclick="show('speaking')">Speaking</button>
+  <button onclick="show('grammar')">Грамматика</button>
+  <button onclick="show('vocab')">Словарь</button>
+  <button onclick="show('add')">+ Слово</button>
+</nav>
+
+<!-- REVIEW -->
+<div id="pane-review" class="pane on">
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="s-due">0</div><div class="stat-l">к повторению</div></div>
+    <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">слов всего</div></div>
+    <div class="stat"><div class="stat-n" id="s-streak">0</div><div class="stat-l">дней стрик</div></div>
+    <div class="stat"><div class="stat-n" id="s-done">0</div><div class="stat-l">сегодня</div></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="prog" style="width:0%"></div></div>
+  <div id="review-body"></div>
+</div>
+
+<!-- YOUTUBE -->
+<div id="pane-youtube" class="pane">
+  <h2>YouTube + субтитры</h2>
+  <div class="yt-input-row">
+    <input id="yt-url" type="text" placeholder="Вставь ссылку на YouTube видео...">
+    <button class="btn-primary" onclick="loadYT()">Загрузить</button>
+  </div>
+  <div id="yt-error" style="color:var(--red);font-size:13px;margin-bottom:12px;display:none"></div>
+  <div id="yt-player-wrap"><div id="yt-player"></div></div>
+
+  <div class="shadow-bar" id="shadow-bar">
+    <div class="shadow-status" id="shadow-status">🎧 Слушай...</div>
+    <button class="btn-secondary" onclick="shadowNext()">Следующий кусок</button>
+    <button class="btn-secondary" onclick="toggleShadow()">Стоп</button>
+    <span style="font-size:13px;color:var(--muted)">Режим: слушаешь 4 сек → повторяешь вслух</span>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap" id="yt-controls" style="display:none">
+    <button class="btn-secondary" onclick="toggleShadow()" id="shadow-btn">🔁 Shadowing</button>
+    <button class="btn-secondary" onclick="fetchSubs()">📄 Загрузить субтитры</button>
+  </div>
+
+  <div class="subs-wrap" id="subs-wrap">
+    <div id="subs-list"></div>
+  </div>
+
+  <div class="card" id="subs-manual" style="display:none">
+    <h3>Субтитры недоступны автоматически</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:12px">Вставь субтитры вручную — скачай .srt с сайта <a href="https://downsub.com" target="_blank" style="color:var(--accent)">downsub.com</a> и вставь текст сюда:</p>
+    <textarea id="manual-subs" placeholder="Вставь текст субтитров..." style="margin-bottom:10px;min-height:120px"></textarea>
+    <button class="btn-primary" onclick="parseManualSubs()">Применить</button>
+  </div>
+</div>
+
+<!-- SPEAKING -->
+<div id="pane-speaking" class="pane">
+  <h2>Speaking practice</h2>
+
+  <div style="display:flex;gap:10px;margin-bottom:20px">
+    <button class="btn-secondary" id="mode-speak-btn" onclick="setSpeakMode('free')" style="border-color:var(--accent);color:var(--accent)">Свободная речь</button>
+    <button class="btn-secondary" id="mode-trans-btn" onclick="setSpeakMode('translate')">Переводи фразы</button>
+  </div>
+
+  <div id="speak-free">
+    <div class="speak-topic">
+      <div class="topic-label">Тема для разговора</div>
+      <div class="topic-text" id="speak-topic-text">Опиши свой последний проект</div>
+      <button class="btn-secondary" onclick="nextTopic()" style="font-size:13px">Другая тема</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);text-align:center;margin-bottom:16px">Нажми кнопку, говори по-английски, смотри результат</p>
+    <div style="text-align:center">
+      <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px" id="mic-status">Нажми чтобы начать</div>
+    </div>
+    <div class="transcript-box" id="transcript-box" style="min-height:80px"></div>
+    <div id="speak-feedback" style="display:none" class="card">
+      <h3>Подсказки</h3>
+      <div id="speak-tips" style="font-size:14px;line-height:1.8;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <div id="speak-translate" style="display:none">
+    <div class="translate-ex" id="trans-ex">
+      <div class="topic-label">Переведи на английский</div>
+      <div class="rus-phrase" id="rus-phrase">Загружаю...</div>
+      <div style="text-align:center;margin:12px 0">
+        <button class="mic-btn" id="mic-btn2" onclick="toggleMic2()" style="margin-bottom:8px">🎤</button>
+        <div style="font-size:13px;color:var(--muted)" id="mic-status2">Нажми и скажи по-английски</div>
+      </div>
+      <div class="transcript-box" id="trans-transcript" style="min-height:50px"></div>
+      <button class="show-ans-btn" onclick="showTransAnswer()">Показать ответ</button>
+      <div class="eng-answer" id="eng-answer"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button class="btn-primary" onclick="nextTransEx()">Следующая фраза →</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRAMMAR -->
+<div id="pane-grammar" class="pane">
+  <h2>Грамматика</h2>
+  <div class="gram-tabs">
+    <button class="gram-tab on" onclick="showGram('ps')">Present Simple</button>
+    <button class="gram-tab" onclick="showGram('past')">Past Simple</button>
+    <button class="gram-tab" onclick="showGram('fut')">Future</button>
+  </div>
+
+  <!-- PRESENT SIMPLE -->
+  <div class="gram-pane on" id="gram-ps">
+    <div class="rule-box">
+      <strong>Когда использовать:</strong> регулярные действия, факты, привычки.<br>
+      <strong>Структура:</strong> <code>I/You/We/They + verb</code> → <code>He/She/It + verb+s</code><br>
+      <strong>Отрицание:</strong> <code>don't / doesn't + verb</code><br>
+      <strong>Вопрос:</strong> <code>Do / Does + subject + verb?</code>
+    </div>
+    <h3>Примеры из стартап-контекста</h3>
+    <ul class="examples-list">
+      <li><div class="en">Our MRR grows every month.</div><div class="ru">Наш ежемесячный доход растёт каждый месяц.</div></li>
+      <li><div class="en">She manages the marketing team.</div><div class="ru">Она руководит командой маркетинга.</div></li>
+      <li><div class="en">We don't charge users in the first month.</div><div class="ru">Мы не берём деньги с пользователей в первый месяц.</div></li>
+      <li><div class="en">Does your product solve a real pain point?</div><div class="ru">Решает ли ваш продукт реальную проблему?</div></li>
+      <li><div class="en">Investors look for strong traction.</div><div class="ru">Инвесторы ищут сильные показатели роста.</div></li>
+    </ul>
+    <h3>Упражнения</h3>
+    <div class="exercise" id="ex-ps-1">
+      <p>Вставь правильную форму глагола:<br><em>The startup <strong>_____</strong> (grow) 20% every month.</em></p>
+      <input type="text" placeholder="Ответ...">
+      <br><button class="check-btn" onclick="checkEx('ex-ps-1','grows')">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+    <div class="exercise" id="ex-ps-2">
+      <p>Сделай отрицание:<br><em>He understand the market. → He <strong>_____</strong> the market.</em></p>
+      <input type="text" placeholder="Ответ...">
+      <br><button class="check-btn" onclick="checkEx('ex-ps-2',[\"doesn't understand\",\"does not understand\"])">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+    <div class="exercise" id="ex-ps-3">
+      <p>Переведи: <em>«Наш продукт помогает стартапам привлекать клиентов.»</em></p>
+      <input type="text" placeholder="Our product...">
+      <br><button class="check-btn" onclick="checkEx('ex-ps-3',['our product helps startups attract customers','our product helps startups to attract customers'])">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+  </div>
+
+  <!-- PAST SIMPLE -->
+  <div class="gram-pane" id="gram-past">
+    <div class="rule-box">
+      <strong>Когда использовать:</strong> завершённые действия в прошлом.<br>
+      <strong>Структура:</strong> <code>subject + verb(past) / verb+ed</code><br>
+      <strong>Отрицание:</strong> <code>didn't + verb (base)</code><br>
+      <strong>Вопрос:</strong> <code>Did + subject + verb (base)?</code><br>
+      <strong>Частые неправильные:</strong> go→went, make→made, build→built, find→found, raise→raised
+    </div>
+    <h3>Примеры из стартап-контекста</h3>
+    <ul class="examples-list">
+      <li><div class="en">We launched the product last quarter.</div><div class="ru">Мы запустили продукт в прошлом квартале.</div></li>
+      <li><div class="en">The team built the MVP in 3 weeks.</div><div class="ru">Команда создала MVP за 3 недели.</div></li>
+      <li><div class="en">We didn't find product-market fit in the first year.</div><div class="ru">Мы не нашли соответствие продукта рынку в первый год.</div></li>
+      <li><div class="en">Did you raise money from investors?</div><div class="ru">Вы привлекли деньги от инвесторов?</div></li>
+      <li><div class="en">Churn increased after we changed the pricing.</div><div class="ru">Отток вырос после того, как мы изменили ценообразование.</div></li>
+    </ul>
+    <h3>Упражнения</h3>
+    <div class="exercise" id="ex-pa-1">
+      <p>Вставь правильную форму:<br><em>We <strong>_____</strong> (raise) $500k in our seed round.</em></p>
+      <input type="text" placeholder="Ответ...">
+      <br><button class="check-btn" onclick="checkEx('ex-pa-1','raised')">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+    <div class="exercise" id="ex-pa-2">
+      <p>Сделай отрицание:<br><em>They reached profitability. → They <strong>_____</strong> profitability.</em></p>
+      <input type="text" placeholder="Ответ...">
+      <br><button class="check-btn" onclick="checkEx('ex-pa-2',[\"didn't reach\",\"did not reach\"])">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+    <div class="exercise" id="ex-pa-3">
+      <p>Переведи: <em>«Мы сделали пивот три месяца назад.»</em></p>
+      <input type="text" placeholder="We...">
+      <br><button class="check-btn" onclick="checkEx('ex-pa-3',['we pivoted three months ago','we made a pivot three months ago'])">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+  </div>
+
+  <!-- FUTURE -->
+  <div class="gram-pane" id="gram-fut">
+    <div class="rule-box">
+      <strong>will</strong> — спонтанное решение, предсказание, обещание: <code>I will / I'll + verb</code><br>
+      <strong>going to</strong> — запланированное действие, намерение: <code>I am going to + verb</code><br><br>
+      <em>Разница:</em> "I'll send you the deck" (решил прямо сейчас) vs "I'm going to present next week" (уже запланировано)
+    </div>
+    <h3>Примеры из стартап-контекста</h3>
+    <ul class="examples-list">
+      <li><div class="en">We're going to launch in three markets next year.</div><div class="ru">Мы планируем запуститься на трёх рынках в следующем году.</div></li>
+      <li><div class="en">I'll send you the pitch deck tonight.</div><div class="ru">Я пришлю тебе презентацию сегодня вечером.</div></li>
+      <li><div class="en">This feature will improve retention significantly.</div><div class="ru">Эта фича значительно улучшит удержание.</div></li>
+      <li><div class="en">We're going to pivot to B2B next quarter.</div><div class="ru">В следующем квартале мы планируем сделать пивот в B2B.</div></li>
+      <li><div class="en">Will you be at the demo day?</div><div class="ru">Ты будешь на demo day?</div></li>
+    </ul>
+    <h3>Упражнения</h3>
+    <div class="exercise" id="ex-fu-1">
+      <p>Выбери правильный вариант:<br><em>We have a plan: We _____ (will hire / are going to hire) 5 engineers next month.</em></p>
+      <input type="text" placeholder="will hire OR are going to hire">
+      <br><button class="check-btn" onclick="checkEx('ex-fu-1','are going to hire')">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+    <div class="exercise" id="ex-fu-2">
+      <p>Вставь will или going to:<br><em>"Our runway _____ run out in 6 months if we don't raise."</em></p>
+      <input type="text" placeholder="will OR is going to">
+      <br><button class="check-btn" onclick="checkEx('ex-fu-2',['will','is going to'])">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+    <div class="exercise" id="ex-fu-3">
+      <p>Переведи: <em>«Я собираюсь встретиться с инвесторами на следующей неделе.»</em></p>
+      <input type="text" placeholder="I'm...">
+      <br><button class="check-btn" onclick="checkEx('ex-fu-3',['i\'m going to meet investors next week','i am going to meet investors next week','i\'m going to meet with investors next week'])">Проверить</button>
+      <div class="ex-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VOCAB -->
+<div id="pane-vocab" class="pane">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <h2 style="margin:0">Словарь (<span id="vocab-count">0</span>)</h2>
+    <input type="text" id="vocab-search" placeholder="Поиск..." style="max-width:200px" oninput="renderVocab()">
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn on" onclick="filterVocab('all',this)">Все</button>
+    <button class="filter-btn" onclick="filterVocab('startup',this)">Startup</button>
+    <button class="filter-btn" onclick="filterVocab('marketing',this)">Marketing</button>
+    <button class="filter-btn" onclick="filterVocab('communication',this)">Communication</button>
+    <button class="filter-btn" onclick="filterVocab('finance',this)">Finance</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div id="word-list"></div>
+  </div>
+</div>
+
+<!-- ADD -->
+<div id="pane-add" class="pane">
+  <h2>Добавить слово</h2>
+  <div class="card">
+    <div class="form-grid">
+      <div><label>Слово / фраза</label><input id="in-word" type="text" placeholder="e.g. leverage"></div>
+      <div><label>Перевод</label><input id="in-trans" type="text" placeholder="e.g. использовать как рычаг"></div>
+    </div>
+    <div style="margin-bottom:12px"><label>Примеры через точку с запятой</label><textarea id="in-ex" placeholder="We can leverage this data.; Let's leverage our network."></textarea></div>
+    <div class="form-grid">
+      <div><label>Категория</label>
+        <select id="in-cat">
+          <option value="startup">Startup</option>
+          <option value="marketing">Marketing</option>
+          <option value="communication">Communication</option>
+          <option value="finance">Finance</option>
+        </select>
+      </div>
+      <div><label>Произношение (опционально)</label><input id="in-ph" type="text" placeholder="/ˈlevərɪdʒ/"></div>
+    </div>
+    <button class="btn-primary" onclick="addWord()" style="margin-top:4px">Добавить</button>
+  </div>
+
+  <h2 style="margin-top:8px">Импорт базового словаря</h2>
+  <div class="card">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:12px">40 слов: startup, marketing, finance, communication. Сразу пойдут в повторение.</p>
+    <button class="btn-primary" onclick="importDefault()">Загрузить 40 слов</button>
+    <p class="import-hint" style="margin-top:12px">leverage · pivot · traction · churn · runway · burn rate · MRR · ARR · CAC · LTV · funnel · conversion · retention · onboarding · growth hack · product-market fit · scalable · iterate · stakeholder · bandwidth · move the needle · low-hanging fruit · due diligence · valuation · pitch deck · bootstrapped · north star metric · pain point · go-to-market · deep dive · circle back · loop in · take offline · ROI · headcount · unicorn · disruption · B2B/B2C · upsell · bootstrapped</p>
+  </div>
+</div>
+
+<!-- WORD POPUP -->
+<div class="popup-overlay" id="word-popup">
+  <div class="popup">
+    <h3 id="popup-word">Word</h3>
+    <p id="popup-trans" style="color:var(--accent);font-size:16px;margin-bottom:12px"></p>
+    <div id="popup-examples" style="font-size:14px;color:var(--muted);line-height:1.8"></div>
+    <div class="popup-btn-row">
+      <button class="btn-primary" onclick="saveFromPopup()">Сохранить в словарь</button>
+      <button class="btn-secondary" onclick="closePopup()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip">
+  <div class="tt-word" id="tt-word"></div>
+  <div class="tt-trans" id="tt-trans">...</div>
+  <button class="tt-save" onclick="saveFromTooltip()">+ Сохранить</button>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────
+const CATS = {startup:'Startup',marketing:'Marketing',communication:'Communication',finance:'Finance'};
+const TOPICS_FREE = [
+  'Опиши свой последний проект','Что такое твой продукт и кто его покупает',
+  'Расскажи о своей маркетинговой стратегии','Какая твоя самая большая проблема сейчас',
+  'Опиши свою целевую аудиторию','Как ты привлекаешь первых клиентов',
+  'Что ты сделал бы по-другому в своём стартапе','Объясни метрику LTV и почему она важна',
+  'Как ты планируешь масштабироваться','Что такое product-market fit для тебя',
+];
+const PHRASES = [
+  {ru:'Мы запустились три месяца назад.',en:'We launched three months ago.'},
+  {ru:'Наша главная метрика — ежемесячный доход.',en:'Our north star metric is monthly recurring revenue.'},
+  {ru:'Мы планируем сделать пивот в следующем квартале.',en:"We're going to pivot next quarter."},
+  {ru:'Отток клиентов снизился после обновления.',en:'Churn decreased after the update.'},
+  {ru:'Инвесторы ищут сильные показатели роста.',en:'Investors look for strong traction.'},
+  {ru:'Я пришлю тебе презентацию сегодня вечером.',en:"I'll send you the pitch deck tonight."},
+  {ru:'Наш запас средств закончится через 6 месяцев.',en:'Our runway will run out in 6 months.'},
+  {ru:'Мы не нашли соответствие продукта рынку.',en:"We didn't find product-market fit."},
+  {ru:'Стоимость привлечения клиента слишком высокая.',en:'The customer acquisition cost is too high.'},
+  {ru:'Нам нужно улучшить удержание пользователей.',en:'We need to improve user retention.'},
+  {ru:'Эта функция улучшит конверсию.',en:'This feature will improve conversion.'},
+  {ru:'Ты будешь на demo day на следующей неделе?',en:'Will you be at the demo day next week?'},
+];
+
+const DEFAULT_WORDS = [
+  {w:'leverage',t:'использовать как рычаг; влияние',e:['We can leverage this partnership to grow faster.','Our leverage in negotiations is strong.'],c:'startup',p:'/ˈlevərɪdʒ/'},
+  {w:'pivot',t:'кардинально сменить направление',e:['We pivoted from B2C to B2B after 3 months.','The pivot saved the company.'],c:'startup',p:'/ˈpɪvət/'},
+  {w:'traction',t:'прогресс, первые результаты',e:['We got early traction with 500 users in a week.','Show me your traction metrics.'],c:'startup',p:'/ˈtrækʃən/'},
+  {w:'churn',t:'отток клиентов',e:['Monthly churn is at 5%, we need to fix retention.','High churn kills SaaS businesses.'],c:'startup',p:'/tʃɜːrn/'},
+  {w:'runway',t:'запас денег (сколько месяцев проживёт компания)',e:["We have 8 months of runway left.",'Extend your runway before the next round.'],c:'finance',p:'/ˈrʌnweɪ/'},
+  {w:'burn rate',t:'скорость расходования денег',e:['Our burn rate is $50k per month.','Lower your burn rate to extend runway.'],c:'finance'},
+  {w:'MRR',t:'ежемесячный регулярный доход',e:['We hit $10k MRR this quarter.','MRR grew 20% month-over-month.'],c:'finance'},
+  {w:'CAC',t:'стоимость привлечения клиента',e:['Our CAC is $120, LTV is $800.','Reduce CAC through organic channels.'],c:'marketing'},
+  {w:'LTV',t:'пожизненная ценность клиента',e:['LTV to CAC ratio should be at least 3:1.','Improve LTV by reducing churn.'],c:'finance'},
+  {w:'funnel',t:'воронка продаж',e:['Top of funnel is strong, but middle leaks.','We need to optimize the conversion funnel.'],c:'marketing',p:'/ˈfʌnəl/'},
+  {w:'conversion rate',t:'процент конверсии',e:['Our landing page conversion rate is 3.2%.','A/B test to improve conversion rate.'],c:'marketing'},
+  {w:'retention',t:'удержание пользователей',e:['Day-30 retention is our north star metric.','Improve retention before scaling acquisition.'],c:'marketing',p:'/rɪˈtenʃən/'},
+  {w:'product-market fit',t:'соответствие продукта рынку',e:["We haven't found product-market fit yet.",'PMF is when users would be very disappointed without your product.'],c:'startup'},
+  {w:'onboarding',t:'процесс знакомства с продуктом',e:['Simplify onboarding to reduce drop-off.','Good onboarding increases activation rate.'],c:'startup',p:'/ˈɒnbɔːrdɪŋ/'},
+  {w:'growth hacking',t:'нестандартные методы роста',e:['Dropbox used referral as a growth hack.','Growth hacking is about cheap, fast experiments.'],c:'marketing'},
+  {w:'scalable',t:'масштабируемый',e:['Is this business model scalable?','We need a scalable customer acquisition strategy.'],c:'startup',p:'/ˈskeɪləbl/'},
+  {w:'iterate',t:'итерировать, улучшать шаг за шагом',e:['Build, measure, learn, iterate.','We iterate on the product every two weeks.'],c:'startup',p:'/ˈɪtəreɪt/'},
+  {w:'stakeholder',t:'заинтересованная сторона',e:['Present the report to all stakeholders.','Align with key stakeholders before launch.'],c:'communication',p:'/ˈsteɪkhoʊldər/'},
+  {w:'bandwidth',t:'свободное время/ресурсы',e:["I don't have the bandwidth for this right now.",'Do we have bandwidth to take on this project?'],c:'communication',p:'/ˈbændwɪdθ/'},
+  {w:'move the needle',t:'дать ощутимый результат',e:["This feature won't move the needle.",'What initiative will actually move the needle?'],c:'communication'},
+  {w:'low-hanging fruit',t:'простые быстро достижимые цели',e:['Fix the low-hanging fruit first.','These quick wins are low-hanging fruit.'],c:'startup'},
+  {w:'due diligence',t:'проверка и анализ перед сделкой',e:['The investor is doing due diligence on us.','We completed due diligence in 2 weeks.'],c:'finance',p:'/djuː ˈdɪlɪdʒəns/'},
+  {w:'valuation',t:'оценка компании',e:['Our pre-money valuation is $5M.','The valuation doubled after Series A.'],c:'finance',p:'/ˌvæljuˈeɪʃən/'},
+  {w:'pitch deck',t:'презентация для инвесторов',e:['Send me your pitch deck.','The pitch deck should tell a story.'],c:'startup'},
+  {w:'bootstrapped',t:'без внешних инвестиций',e:["We're bootstrapped and profitable.",'Bootstrapped founders have more control.'],c:'startup',p:'/ˈbuːtstræpt/'},
+  {w:'ARR',t:'годовой регулярный доход',e:['We just hit $1M ARR.','ARR is the key metric for SaaS investors.'],c:'finance'},
+  {w:'north star metric',t:'главная метрика роста',e:['Our north star metric is weekly active users.','Choose one north star metric and focus on it.'],c:'startup'},
+  {w:'pain point',t:'проблема / боль клиента',e:["What's the key pain point you're solving?",'Address the pain point clearly in your pitch.'],c:'marketing',p:'/peɪn pɔɪnt/'},
+  {w:'go-to-market',t:'стратегия выхода на рынок',e:['Define your go-to-market strategy first.','Our GTM strategy focuses on inbound.'],c:'startup'},
+  {w:'deep dive',t:'детальный анализ',e:["Let's do a deep dive into the data.",'I did a deep dive on competitor pricing.'],c:'communication'},
+  {w:'circle back',t:'вернуться к вопросу позже',e:["Let's circle back on this next week.",'Can we circle back after I review the numbers?'],c:'communication'},
+  {w:'loop in',t:'вовлечь кого-то в коммуникацию',e:['Loop in the designer on this thread.','Make sure to loop in legal before signing.'],c:'communication'},
+  {w:'ROI',t:'возврат инвестиций',e:['What is the ROI on this campaign?','We need to prove ROI within 3 months.'],c:'finance'},
+  {w:'headcount',t:'количество сотрудников',e:['We plan to grow headcount by 10 this year.','Headcount is our biggest cost.'],c:'finance',p:'/ˈhedkaʊnt/'},
+  {w:'unicorn',t:'стартап стоимостью $1B+',e:['They became a unicorn after Series C.','Being a unicorn is not the only goal.'],c:'startup',p:'/ˈjuːnɪkɔːrn/'},
+  {w:'disruption',t:'разрушение устоявшегося рынка',e:['Uber caused massive disruption in transport.','We are disrupting the insurance industry.'],c:'startup',p:'/dɪsˈrʌpʃən/'},
+  {w:'B2B / B2C',t:'бизнес для бизнеса / для потребителя',e:['We shifted from B2C to B2B sales model.','B2B sales cycles are longer but more predictable.'],c:'startup'},
+  {w:'upsell',t:'продать более дорогой продукт клиенту',e:['Upsell premium plan after 30 days.','Our upsell rate is 15%.'],c:'marketing',p:'/ˈʌpsel/'},
+  {w:'take offline',t:'обсудить отдельно не на общем звонке',e:["Let's take this offline after the call.",'That\'s a good point, let\'s take it offline.'],c:'communication'},
+  {w:'tl;dr',t:'вкратце (too long; didn\'t read)',e:['TL;DR: we need more budget.','Add a tl;dr at the top of long reports.'],c:'communication'},
+];
+
+// ─── STATE ──────────────────────────────────────────────────────
+let vocab = [], queue = [], qi = 0, sessionDone = 0, sessionTotal = 0, showAns = false;
+let vocabFilter = 'all';
+let ytPlayer = null, ytVideoId = null, subs = [], shadowMode = false, shadowIdx = 0, shadowTimer = null;
+let currentTopicIdx = 0, currentTransIdx = 0;
+let recognition = null, isRecording = false, isRecording2 = false;
+let tooltipWord = '', tooltipTrans = '';
+
+function load() { try { vocab = JSON.parse(localStorage.getItem('el_vocab') || '[]'); } catch { vocab = []; } }
+function save() { localStorage.setItem('el_vocab', JSON.stringify(vocab)); }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+// ─── NAV ────────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav button').forEach((b, i) => {
+    b.classList.toggle('on', ['review','youtube','speaking','grammar','vocab','add'][i] === id);
+  });
+  document.getElementById('pane-' + id).classList.add('on');
+  if (id === 'review') buildQueue();
+  if (id === 'vocab') renderVocab();
+  if (id === 'speaking') initSpeaking();
+}
+
+// ─── REVIEW / SRS ───────────────────────────────────────────────
+function sm2(word, q) {
+  let ef = word.ef, iv = word.interval;
+  ef = Math.max(1.3, ef + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+  if (q < 3) iv = 1;
+  else if (iv === 0) iv = 1;
+  else if (iv === 1) iv = 6;
+  else iv = Math.round(iv * ef);
+  const d = new Date(); d.setDate(d.getDate() + iv);
+  word.ef = ef; word.interval = iv;
+  word.nextReview = d.toISOString().split('T')[0];
+  word.reviews = (word.reviews || 0) + 1;
+  word.lastReview = today();
+}
+
+function buildQueue() {
+  queue = vocab.filter(v => v.nextReview <= today());
+  sessionTotal = queue.length; sessionDone = 0; qi = 0; showAns = false;
+  renderReview();
+}
+
+function renderReview() {
+  const due = Math.max(0, queue.length - qi);
+  document.getElementById('s-due').textContent = due;
+  document.getElementById('s-total').textContent = vocab.length;
+  document.getElementById('s-streak').textContent = getStreak();
+  document.getElementById('s-done').textContent = sessionDone;
+  const pct = sessionTotal > 0 ? Math.round(sessionDone / sessionTotal * 100) : 0;
+  document.getElementById('prog').style.width = pct + '%';
+  const el = document.getElementById('review-body');
+  if (qi >= queue.length) {
+    const msg = sessionTotal === 0
+      ? '<div class="done-msg"><div class="big">📚</div><strong>Нечего повторять</strong><p>Все слова в порядке. Приходи завтра или добавь новые слова.</p></div>'
+      : `<div class="done-msg"><div class="big">🎉</div><strong>${sessionDone} слов повторено!</strong><p>Отлично. Следующая сессия — завтра.</p></div>`;
+    el.innerHTML = msg; return;
+  }
+  const w = queue[qi];
+  if (!showAns) {
+    el.innerHTML = `<div class="flashcard" onclick="reveal()">
+      <div><span class="fc-cat">${CATS[w.c]||w.c}</span></div>
+      <div class="fc-word">${w.w}</div>
+      ${w.p ? `<div class="fc-phonetic">${w.p}</div>` : ''}
+      <div class="fc-hint">Нажми чтобы увидеть перевод</div>
+    </div>`;
+  } else {
+    const exs = (w.e||[]).slice(0,2).map(e => `<div class="fc-ex">"${e}"</div>`).join('');
+    el.innerHTML = `<div class="flashcard">
+      <div><span class="fc-cat">${CATS[w.c]||w.c}</span></div>
+      <div class="fc-word">${w.w}</div>
+      ${w.p ? `<div class="fc-phonetic">${w.p}</div>` : ''}
+      <div class="fc-trans">${w.t}</div>
+      ${exs}
+    </div>
+    <div class="rate-row">
+      <button class="btn-again" onclick="rate(1)">Снова</button>
+      <button class="btn-hard" onclick="rate(3)">Сложно</button>
+      <button class="btn-good" onclick="rate(4)">Знаю</button>
+      <button class="btn-easy" onclick="rate(5)">Легко</button>
+    </div>`;
+  }
+}
+
+function reveal() { showAns = true; renderReview(); }
+function rate(q) { sm2(queue[qi], q); save(); qi++; sessionDone++; showAns = false; renderReview(); }
+
+function getStreak() {
+  const days = new Set(vocab.filter(v => v.lastReview).map(v => v.lastReview));
+  let s = 0, d = new Date();
+  for (let i = 0; i < 365; i++) {
+    const ds = d.toISOString().split('T')[0];
+    if (days.has(ds)) { s++; d.setDate(d.getDate() - 1); }
+    else if (i === 0) { d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return s;
+}
+
+// ─── VOCAB LIST ─────────────────────────────────────────────────
+function filterVocab(cat, btn) {
+  vocabFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderVocab();
+}
+
+function renderVocab() {
+  const search = (document.getElementById('vocab-search')?.value || '').toLowerCase();
+  let list = vocabFilter === 'all' ? vocab : vocab.filter(v => v.c === vocabFilter);
+  if (search) list = list.filter(v => v.w.toLowerCase().includes(search) || v.t.toLowerCase().includes(search));
+  document.getElementById('vocab-count').textContent = vocab.length;
+  const el = document.getElementById('word-list');
+  if (!list.length) { el.innerHTML = '<div class="empty">Нет слов</div>'; return; }
+  el.innerHTML = list.map(v => {
+    const due = v.reviews === 0 ? 'новое' : v.interval <= 1 ? 'завтра' : v.interval + 'д';
+    return `<div class="word-item">
+      <div class="wi-word">${v.w}</div>
+      <div class="wi-trans">${v.t}</div>
+      <div class="wi-cat">${CATS[v.c]||v.c}</div>
+      <div class="wi-next">${due}</div>
+      <button class="wi-del" onclick="deleteWord('${v.id}')">×</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteWord(id) {
+  vocab = vocab.filter(v => String(v.id) !== String(id));
+  save(); renderVocab();
+  document.getElementById('s-total').textContent = vocab.length;
+}
+
+// ─── ADD WORD ───────────────────────────────────────────────────
+function addWord() {
+  const w = document.getElementById('in-word').value.trim();
+  const t = document.getElementById('in-trans').value.trim();
+  if (!w || !t) { alert('Введи слово и перевод'); return; }
+  const e = document.getElementById('in-ex').value.split(';').map(s => s.trim()).filter(Boolean);
+  const c = document.getElementById('in-cat').value;
+  const p = document.getElementById('in-ph').value.trim();
+  vocab.push({ id: Date.now(), w, t, e, c, p, ef: 2.5, interval: 0, nextReview: today(), reviews: 0, lastReview: null });
+  save();
+  ['in-word','in-trans','in-ex','in-ph'].forEach(id => document.getElementById(id).value = '');
+  alert('Добавлено: ' + w);
+  document.getElementById('s-total').textContent = vocab.length;
+}
+
+function importDefault() {
+  const existing = new Set(vocab.map(v => v.w));
+  let added = 0;
+  DEFAULT_WORDS.forEach(d => {
+    if (!existing.has(d.w)) {
+      vocab.push({ id: Date.now() + Math.random(), w: d.w, t: d.t, e: d.e, c: d.c, p: d.p||'', ef: 2.5, interval: 0, nextReview: today(), reviews: 0, lastReview: null });
+      added++;
+    }
+  });
+  save();
+  alert('Добавлено ' + added + ' слов! Иди в Повторение.');
+  show('review');
+}
+
+// ─── YOUTUBE ────────────────────────────────────────────────────
+function getVideoId(url) {
+  const m = url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+function loadYT() {
+  const url = document.getElementById('yt-url').value.trim();
+  const id = getVideoId(url);
+  const errEl = document.getElementById('yt-error');
+  if (!id) { errEl.textContent = 'Не могу найти ID видео. Проверь ссылку.'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  ytVideoId = id;
+  const wrap = document.getElementById('yt-player-wrap');
+  wrap.style.display = 'block';
+  wrap.innerHTML = `<iframe id="yt-iframe" src="https://www.youtube.com/embed/${id}?enablejsapi=1&cc_load_policy=1&cc_lang_pref=en" allowfullscreen allow="autoplay"></iframe>`;
+  document.getElementById('yt-controls').style.display = 'flex';
+  document.getElementById('subs-wrap').style.display = 'none';
+  document.getElementById('subs-manual').style.display = 'none';
+  subs = [];
+}
+
+async function fetchSubs() {
+  if (!ytVideoId) return;
+  const subsWrap = document.getElementById('subs-wrap');
+  const manualEl = document.getElementById('subs-manual');
+  subsWrap.style.display = 'block';
+  document.getElementById('subs-list').innerHTML = '<div style="padding:20px;color:var(--muted);text-align:center">Загружаю субтитры...</div>';
+
+  // Try fetching via a CORS proxy from YouTube's timedtext API
+  const urls = [
+    `https://www.youtube.com/api/timedtext?v=${ytVideoId}&lang=en&fmt=json3`,
+    `https://corsproxy.io/?https://www.youtube.com/api/timedtext?v=${ytVideoId}&lang=en&fmt=json3`,
+  ];
+
+  let loaded = false;
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data.events && data.events.length) {
+        subs = data.events.filter(e => e.segs).map(e => ({
+          start: e.tStartMs / 1000,
+          duration: (e.dDurationMs || 3000) / 1000,
+          text: e.segs.map(s => s.utf8).join('').replace(/\n/g,' ').trim()
+        })).filter(s => s.text);
+        renderSubs();
+        loaded = true;
+        break;
+      }
+    } catch(e) {}
+  }
+
+  if (!loaded) {
+    subsWrap.style.display = 'none';
+    manualEl.style.display = 'block';
+    document.getElementById('subs-list').innerHTML = '';
+  }
+}
+
+function renderSubs() {
+  const el = document.getElementById('subs-list');
+  if (!subs.length) { el.innerHTML = '<div class="empty">Субтитры не найдены</div>'; return; }
+  el.innerHTML = subs.map((s, i) => {
+    const words = s.text.split(' ').map(w => {
+      const clean = w.replace(/[^a-zA-Z']/g, '');
+      return clean ? `<span onclick="wordClick('${clean}',event)">${w}</span>` : w;
+    }).join(' ');
+    const t = Math.floor(s.start);
+    const mm = String(Math.floor(t/60)).padStart(2,'0');
+    const ss = String(t%60).padStart(2,'0');
+    return `<div class="sub-line" id="sub-${i}" onclick="seekTo(${s.start})">
+      <span class="sub-time">${mm}:${ss}</span>
+      <span class="sub-text">${words}</span>
+    </div>`;
+  }).join('');
+}
+
+function parseManualSubs() {
+  const raw = document.getElementById('manual-subs').value;
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l && !/^\d+$/.test(l) && !/-->/.test(l));
+  subs = lines.map((text, i) => ({ start: i * 4, duration: 4, text }));
+  document.getElementById('subs-wrap').style.display = 'block';
+  document.getElementById('subs-manual').style.display = 'none';
+  renderSubs();
+}
+
+function seekTo(sec) {
+  const iframe = document.getElementById('yt-iframe');
+  if (iframe) iframe.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[sec,true]}), '*');
+}
+
+// Shadowing
+function toggleShadow() {
+  shadowMode = !shadowMode;
+  const bar = document.getElementById('shadow-bar');
+  if (shadowMode) {
+    if (!subs.length) { alert('Сначала загрузи субтитры'); shadowMode = false; return; }
+    bar.classList.add('on');
+    shadowIdx = 0;
+    shadowPlay();
+  } else {
+    bar.classList.remove('on');
+    if (shadowTimer) clearTimeout(shadowTimer);
+  }
+}
+
+function shadowPlay() {
+  if (!shadowMode || shadowIdx >= subs.length) return;
+  const s = subs[shadowIdx];
+  document.getElementById('shadow-status').textContent = '🎧 Слушай...';
+  document.getElementById('shadow-status').className = 'shadow-status listen';
+  seekTo(s.start);
+  shadowTimer = setTimeout(() => {
+    document.getElementById('shadow-status').textContent = '🗣 Говори!';
+    document.getElementById('shadow-status').className = 'shadow-status speak';
+    shadowTimer = setTimeout(() => { shadowIdx++; shadowPlay(); }, 4000);
+  }, (s.duration + 0.5) * 1000);
+}
+
+function shadowNext() { if(shadowTimer) clearTimeout(shadowTimer); shadowIdx++; shadowPlay(); }
+
+// Word tooltip
+let ttTimeout;
+function wordClick(word, e) {
+  e.stopPropagation();
+  tooltipWord = word;
+  tooltipTrans = 'Переводим...';
+  showTooltip(e.clientX, e.clientY, word, tooltipTrans);
+  // Simple offline dictionary lookup first
+  const found = vocab.find(v => v.w.toLowerCase() === word.toLowerCase());
+  if (found) {
+    tooltipTrans = found.t;
+    document.getElementById('tt-trans').textContent = tooltipTrans;
+  } else {
+    tooltipTrans = '(открой Google Translate)';
+    document.getElementById('tt-trans').innerHTML = `<a href="https://translate.google.com/?text=${encodeURIComponent(word)}&sl=en&tl=ru" target="_blank" style="color:var(--accent)">Перевести в Google →</a>`;
+  }
+}
+
+function showTooltip(x, y, word, trans) {
+  const tt = document.getElementById('tooltip');
+  document.getElementById('tt-word').textContent = word;
+  document.getElementById('tt-trans').textContent = trans;
+  tt.style.left = Math.min(x + 10, window.innerWidth - 320) + 'px';
+  tt.style.top = Math.min(y + 10, window.innerHeight - 140) + 'px';
+  tt.style.display = 'block';
+  if (ttTimeout) clearTimeout(ttTimeout);
+  ttTimeout = setTimeout(hideTooltip, 5000);
+}
+
+function hideTooltip() { document.getElementById('tooltip').style.display = 'none'; }
+document.addEventListener('click', hideTooltip);
+
+function saveFromTooltip() {
+  if (!tooltipWord) return;
+  const exists = vocab.find(v => v.w.toLowerCase() === tooltipWord.toLowerCase());
+  if (exists) { alert('Слово уже в словаре'); return; }
+  // Open popup to fill in details
+  document.getElementById('in-word').value = tooltipWord;
+  show('add');
+  hideTooltip();
+}
+
+// ─── SPEAKING ────────────────────────────────────────────────────
+function initSpeaking() {
+  currentTopicIdx = Math.floor(Math.random() * TOPICS_FREE.length);
+  document.getElementById('speak-topic-text').textContent = TOPICS_FREE[currentTopicIdx];
+  currentTransIdx = Math.floor(Math.random() * PHRASES.length);
+  renderTransEx();
+}
+
+function nextTopic() {
+  currentTopicIdx = (currentTopicIdx + 1) % TOPICS_FREE.length;
+  document.getElementById('speak-topic-text').textContent = TOPICS_FREE[currentTopicIdx];
+}
+
+function setSpeakMode(mode) {
+  document.getElementById('speak-free').style.display = mode === 'free' ? 'block' : 'none';
+  document.getElementById('speak-translate').style.display = mode === 'translate' ? 'block' : 'none';
+  document.getElementById('mode-speak-btn').style.borderColor = mode === 'free' ? 'var(--accent)' : '';
+  document.getElementById('mode-speak-btn').style.color = mode === 'free' ? 'var(--accent)' : '';
+  document.getElementById('mode-trans-btn').style.borderColor = mode === 'translate' ? 'var(--accent)' : '';
+  document.getElementById('mode-trans-btn').style.color = mode === 'translate' ? 'var(--accent)' : '';
+}
+
+function setupRecognition(onResult, onEnd) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Твой браузер не поддерживает распознавание речи. Используй Chrome.'); return null; }
+  const r = new SR();
+  r.lang = 'en-US'; r.continuous = false; r.interimResults = true;
+  r.onresult = e => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    onResult(t);
+  };
+  r.onend = onEnd;
+  return r;
+}
+
+function toggleMic() {
+  if (!isRecording) {
+    recognition = setupRecognition(
+      t => { document.getElementById('transcript-box').textContent = t; },
+      () => { isRecording = false; updateMicUI(); }
+    );
+    if (!recognition) return;
+    recognition.start();
+    isRecording = true;
+  } else {
+    recognition.stop(); isRecording = false;
+  }
+  updateMicUI();
+}
+
+function updateMicUI() {
+  const btn = document.getElementById('mic-btn');
+  const st = document.getElementById('mic-status');
+  btn.classList.toggle('recording', isRecording);
+  btn.textContent = isRecording ? '⏹' : '🎤';
+  st.textContent = isRecording ? 'Запись... нажми чтобы остановить' : 'Нажми чтобы начать';
+}
+
+function toggleMic2() {
+  if (!isRecording2) {
+    recognition = setupRecognition(
+      t => { document.getElementById('trans-transcript').textContent = t; },
+      () => { isRecording2 = false; updateMicUI2(); }
+    );
+    if (!recognition) return;
+    recognition.start();
+    isRecording2 = true;
+  } else {
+    recognition.stop(); isRecording2 = false;
+  }
+  updateMicUI2();
+}
+
+function updateMicUI2() {
+  const btn = document.getElementById('mic-btn2');
+  const st = document.getElementById('mic-status2');
+  btn.classList.toggle('recording', isRecording2);
+  btn.textContent = isRecording2 ? '⏹' : '🎤';
+  st.textContent = isRecording2 ? 'Запись...' : 'Нажми и скажи по-английски';
+}
+
+function renderTransEx() {
+  const p = PHRASES[currentTransIdx];
+  document.getElementById('rus-phrase').textContent = p.ru;
+  document.getElementById('trans-transcript').textContent = '';
+  document.getElementById('eng-answer').style.display = 'none';
+}
+
+function showTransAnswer() {
+  const p = PHRASES[currentTransIdx];
+  const el = document.getElementById('eng-answer');
+  el.textContent = p.en;
+  el.style.display = 'block';
+}
+
+function nextTransEx() {
+  currentTransIdx = (currentTransIdx + 1) % PHRASES.length;
+  renderTransEx();
+}
+
+// ─── GRAMMAR ─────────────────────────────────────────────────────
+function showGram(id) {
+  document.querySelectorAll('.gram-tab').forEach((b,i) => b.classList.toggle('on', ['ps','past','fut'][i]===id));
+  document.querySelectorAll('.gram-pane').forEach(p => p.classList.remove('on'));
+  document.getElementById('gram-'+id).classList.add('on');
+}
+
+function checkEx(exId, correct) {
+  const ex = document.getElementById(exId);
+  const val = ex.querySelector('input').value.trim().toLowerCase();
+  const fb = ex.querySelector('.ex-feedback');
+  const answers = Array.isArray(correct) ? correct : [correct];
+  const ok = answers.some(a => val === a.toLowerCase());
+  fb.style.display = 'block';
+  fb.className = 'ex-feedback ' + (ok ? 'ok' : 'no');
+  fb.textContent = ok ? '✓ Правильно!' : '✗ Не совсем. Правильно: ' + (Array.isArray(correct) ? correct[0] : correct);
+}
+
+// ─── POPUP ───────────────────────────────────────────────────────
+let popupWordData = null;
+function openPopup(word, trans, examples) {
+  popupWordData = {word, trans, examples};
+  document.getElementById('popup-word').textContent = word;
+  document.getElementById('popup-trans').textContent = trans;
+  document.getElementById('popup-examples').innerHTML = (examples||[]).map(e=>`<div>• ${e}</div>`).join('');
+  document.getElementById('word-popup').classList.add('on');
+}
+function closePopup() { document.getElementById('word-popup').classList.remove('on'); }
+function saveFromPopup() {
+  if (!popupWordData) return;
+  const {word, trans, examples} = popupWordData;
+  if (vocab.find(v => v.w === word)) { alert('Уже в словаре'); return; }
+  vocab.push({id:Date.now(),w:word,t:trans,e:examples||[],c:'startup',p:'',ef:2.5,interval:0,nextReview:today(),reviews:0,lastReview:null});
+  save(); closePopup(); alert('Сохранено: '+word);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────
+load();
+buildQueue();
+</script>
+</body>
+</html>
